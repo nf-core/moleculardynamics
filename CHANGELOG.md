@@ -32,7 +32,7 @@ Initial release of nf-core/moleculardynamics, created with the [nf-core](https:/
 - `publishDir` paths are closures, as required by Nextflow >= 25.10 (a plain string failed with `No such variable: sample`).
 - Samplesheet `force_field` values are restricted to force fields included with GROMACS 2022 (`charmm36`, `amber14sb` and `amber` were accepted but failed at `pdb2gmx`).
 - `manifest.defaultBranch` set to `main`.
-- The GROMACS conda environment uses `conda-forge::gromacs==2022`
+- The GROMACS conda environment uses `conda-forge::gromacs==2022`.
 - nf-test: corrected test-data base path and software versions file name.
 - Lint: regenerated logos and LICENSE still referring to the old `mdsimulations` name, and removed an empty local subworkflow that crashed lint.
 
