@@ -1,0 +1,77 @@
+{
+    "1AKI - neutralised at 0.15 M": {
+        "content": [
+            {
+                "versions_gromacs": [
+                    [
+                        "GROMACS_GENION",
+                        "gromacs",
+                        "2022-conda_forge"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-15T15:40:20.255339974",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.7"
+        }
+    },
+    "1AKI - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_box_solv_ions.gro:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "topol.top:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "2": [
+                    [
+                        "GROMACS_GENION",
+                        "gromacs",
+                        "2022-conda_forge"
+                    ]
+                ],
+                "gro": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test_box_solv_ions.gro:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "top": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "topol.top:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_gromacs": [
+                    [
+                        "GROMACS_GENION",
+                        "gromacs",
+                        "2022-conda_forge"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-15T15:32:58.642727186",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.7"
+        }
+    }
+}
