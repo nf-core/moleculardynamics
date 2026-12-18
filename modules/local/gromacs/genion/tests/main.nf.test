@@ -1,0 +1,165 @@
+nextflow_process {
+
+    name "Test Process GROMACS_GENION"
+    script "../main.nf"
+    process "GROMACS_GENION"
+
+    tag "modules"
+    tag "modules_local"
+    tag "gromacs"
+    tag "gromacs/genion"
+    tag "pdb/clean"
+    tag "gromacs/pdb2gmx"
+    tag "gromacs/editconf"
+    tag "gromacs/solvate"
+    tag "gromacs/grompp"
+
+    test("1AKI - neutralised at 0.15 M") {
+
+        // Build the run input of a solvated 1AKI system, as the GROMACS_SOLVATION subworkflow does before genion
+        setup {
+            run("PDB_CLEAN") {
+                script "../../../pdb/clean/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'test', box_type:'cubic', distance_to_box:1.0 ],
+                        file(params.pipelines_testdata_base_path + 'testdata/experimental_structures/1AKI.pdb', checkIfExists: true)
+                    ]
+                    """
+                }
+            }
+
+            run("GROMACS_PDB2GMX") {
+                script "../../pdb2gmx/main.nf"
+                process {
+                    """
+                    input[0] = PDB_CLEAN.out.pdb.map { meta, pdb -> [ meta, pdb, 'charmm27' ] }
+                    input[1] = 'spce'
+                    """
+                }
+            }
+
+            run("GROMACS_EDITCONF") {
+                script "../../editconf/main.nf"
+                process {
+                    """
+                    input[0] = GROMACS_PDB2GMX.out.gro
+                    """
+                }
+            }
+
+            run("GROMACS_SOLVATE") {
+                script "../../solvate/main.nf"
+                process {
+                    """
+                    input[0] = GROMACS_EDITCONF.out.gro.join(GROMACS_PDB2GMX.out.top)
+                    """
+                }
+            }
+
+            run("GROMACS_GROMPP") {
+                script "../../grompp/main.nf"
+                process {
+                    """
+                    input[0] = GROMACS_SOLVATE.out.gro
+                        .join(GROMACS_SOLVATE.out.top)
+                        .join(GROMACS_PDB2GMX.out.itp)
+                        .map { meta, gro, top, itp ->
+                            [ meta, file("\${projectDir}/assets/mdp/ions.mdp", checkIfExists: true), gro, top, itp, [] ]
+                        }
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            process {
+                """
+                // The net charge of the protein is the sum of the charges in the [ atoms ] sections of topol.top (single chain)
+                // and of the chain .itp files (several chains). It is stored in the meta map to compare it with the ions in the then block.
+                input[0] = GROMACS_GROMPP.out.tpr
+                    .join(GROMACS_SOLVATE.out.top)
+                    .join(GROMACS_PDB2GMX.out.itp)
+                    .map { meta, tpr, top, itp ->
+                        def charge = 0.0
+                        [ top, itp ].flatten().each { topology_file ->
+                            def in_atoms = false
+                            topology_file.readLines().each { line ->
+                                def text = line.trim()
+                                if (text.startsWith('[')) {
+                                    in_atoms = text.contains('atoms')
+                                } else if (in_atoms && text && !text.startsWith(';') && !text.startsWith('#')) {
+                                    charge += text.split(' +')[6] as BigDecimal
+                                }
+                            }
+                        }
+                        [ meta + [ protein_charge: Math.round(charge) ], tpr, top ]
+                    }
+                input[1] = 'SOL'
+                """
+            }
+        }
+
+        then {
+            assert process.success
+
+            def meta = process.out.top[0][0]
+            def gro  = path(process.out.gro[0][1])
+            def top  = path(process.out.top[0][1])
+
+            // Ion molecules listed in the [ molecules ] section of the topology written by genion
+            def ions = [:]
+            def in_molecules = false
+            top.text.readLines().each { line ->
+                def text = line.trim()
+                if (text.startsWith('[')) {
+                    in_molecules = text.contains('molecules')
+                } else if (in_molecules && text && !text.startsWith(';')) {
+                    def fields = text.split(' +')
+                    ions[fields[0]] = fields[1] as Integer
+                }
+            }
+
+            // Ion positions are random, so the gro file and the full topology are not compared.
+            // The ion numbers are fixed by the box volume, the 0.15 M concentration and the charge of the protein.
+            assertAll(
+                { assert gro.fileName.toString() == 'test_box_solv_ions.gro' },
+                { assert gro.toFile().length() > 0 },
+                // The system is neutral: NA is +1, CL is -1 and the protein carries meta.protein_charge
+                { assert ions.NA - ions.CL + meta.protein_charge == 0 },
+                // Reference numbers for 1AKI (charmm27, spce, cubic box at 1.0 nm, 0.15 M); they change with the box, force field or GROMACS version
+                { assert ions.NA == 31 },
+                { assert ions.CL == 39 },
+                { assert snapshot(process.out.findAll { key, value -> key.startsWith('versions') }).match() }
+            )
+        }
+    }
+
+    test("1AKI - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            process {
+                """
+                input[0] = [ [ id:'test' ], [], [] ]
+                input[1] = 'SOL'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+}

@@ -13,6 +13,7 @@ Initial release of nf-core/moleculardynamics, created with the [nf-core](https:/
 - `gmx_cmd`, `water_model`, `water_coordinates` and `ion_concentration` documented and validated in `nextflow_schema.json`.
 - Output documentation (`docs/output.md`), updated usage documentation (`docs/usage.md`) and GROMACS citation in `README.md` and `CITATIONS.md`.
 - nf-test snapshot and explicit checks for the pipeline test (per-sample output folders, no published MDP files, 11 RMSD frames starting at 0), with the non-reproducible GROMACS outputs excluded in `tests/.nftignore`.
+- Module-level nf-tests for `GROMACS_GROMPP`, `GROMACS_MDRUN` and `GROMACS_GENION`, with real runs on 1AKI (the `genion` run checks the ion numbers and that the system is neutral) and stub runs, and stub tests for `GROMACS_TRJCONV` and `GROMACS_RMS`.
 
 ### `Changed`
 
