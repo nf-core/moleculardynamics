@@ -94,7 +94,7 @@ nextflow_process {
                 { assert gro.fileName.toString() == 'test.gro' },
                 { assert edr.fileName.toString() == 'test.edr' },
                 { assert log.fileName.toString() == 'test.log' },
-                { assert log.text.contains('Steepest Descents') },
+                { assert log.text.contains('Steepest Descents converged to Fmax') },
                 { assert log.text.contains('Finished mdrun') },
                 // Energy minimisation writes no compressed trajectory
                 { assert process.out.xtc.size() == 0 },
