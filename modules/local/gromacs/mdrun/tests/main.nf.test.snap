@@ -1,0 +1,109 @@
+{
+    "1AKI - energy minimisation": {
+        "content": [
+            {
+                "versions_gromacs": [
+                    [
+                        "GROMACS_MDRUN",
+                        "gromacs",
+                        "2022-conda_forge"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-10T16:36:12.801880388",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.7"
+        }
+    },
+    "1AKI - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.gro:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.edr:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "2": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "3": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.xtc:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "4": [
+                    [
+                        "GROMACS_MDRUN",
+                        "gromacs",
+                        "2022-conda_forge"
+                    ]
+                ],
+                "edr": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.edr:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "gro": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.gro:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_gromacs": [
+                    [
+                        "GROMACS_MDRUN",
+                        "gromacs",
+                        "2022-conda_forge"
+                    ]
+                ],
+                "xtc": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.xtc:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-10T16:36:25.525297886",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.7"
+        }
+    }
+}

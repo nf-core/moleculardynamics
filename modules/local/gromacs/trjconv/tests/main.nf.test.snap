@@ -1,0 +1,43 @@
+{
+    "1AKI - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "md_noPBC.xtc:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "1": [
+                    [
+                        "GROMACS_TRJCONV",
+                        "gromacs",
+                        "2022-conda_forge"
+                    ]
+                ],
+                "versions_gromacs": [
+                    [
+                        "GROMACS_TRJCONV",
+                        "gromacs",
+                        "2022-conda_forge"
+                    ]
+                ],
+                "xtc": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "md_noPBC.xtc:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-15T15:33:19.040689101",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.7"
+        }
+    }
+}

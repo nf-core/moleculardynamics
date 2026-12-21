@@ -1,0 +1,128 @@
+nextflow_process {
+
+    name "Test Process GROMACS_MDRUN"
+    script "../main.nf"
+    process "GROMACS_MDRUN"
+
+    tag "modules"
+    tag "modules_local"
+    tag "gromacs"
+    tag "gromacs/mdrun"
+    tag "pdb/clean"
+    tag "gromacs/pdb2gmx"
+    tag "subworkflows/gromacs_solvation"
+    tag "gromacs/editconf"
+    tag "gromacs/solvate"
+    tag "gromacs/genion"
+    tag "gromacs/grompp"
+
+    // Build the energy minimisation run input of a solvated, neutral 1AKI system
+    setup {
+        run("PDB_CLEAN") {
+            script "../../../pdb/clean/main.nf"
+            process {
+                """
+                input[0] = [
+                    [ id:'test', box_type:'cubic', distance_to_box:1.0 ],
+                    file(params.pipelines_testdata_base_path + 'testdata/experimental_structures/1AKI.pdb', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        run("GROMACS_PDB2GMX") {
+            script "../../pdb2gmx/main.nf"
+            process {
+                """
+                input[0] = PDB_CLEAN.out.pdb.map { meta, pdb -> [ meta, pdb, 'charmm27' ] }
+                input[1] = 'spce'
+                """
+            }
+        }
+
+        run("GROMACS_SOLVATION") {
+            script "../../../../../subworkflows/local/gromacs_solvation/main.nf"
+            workflow {
+                """
+                input[0] = GROMACS_PDB2GMX.out.gro
+                input[1] = GROMACS_PDB2GMX.out.top
+                input[2] = GROMACS_PDB2GMX.out.itp
+                input[3] = GROMACS_PDB2GMX.out.gro.map { meta, gro -> [ meta, file("\${projectDir}/assets/mdp/ions.mdp", checkIfExists: true) ] }
+                input[4] = 'SOL'
+                """
+            }
+        }
+
+        run("GROMACS_GROMPP") {
+            script "../../grompp/main.nf"
+            process {
+                """
+                input[0] = GROMACS_SOLVATION.out.gro
+                    .join(GROMACS_SOLVATION.out.top)
+                    .join(GROMACS_PDB2GMX.out.itp)
+                    .map { meta, gro, top, itp ->
+                        def mdp = file(params.pipelines_testdata_base_path + 'testdata/mdps/em_test.mdp', checkIfExists: true)
+                        [ meta, mdp, gro, top, itp, [] ]
+                    }
+                """
+            }
+        }
+    }
+
+    test("1AKI - energy minimisation") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            process {
+                """
+                input[0] = GROMACS_GROMPP.out.tpr
+                """
+            }
+        }
+
+        then {
+            assert process.success
+
+            def gro = path(process.out.gro[0][1])
+            def edr = path(process.out.edr[0][1])
+            def log = path(process.out.log[0][1])
+
+            // Simulation outputs are not reproducible, so only their names, the log and the versions are checked
+            assertAll(
+                { assert gro.fileName.toString() == 'test.gro' },
+                { assert edr.fileName.toString() == 'test.edr' },
+                { assert log.fileName.toString() == 'test.log' },
+                { assert log.text.contains('Steepest Descents converged to Fmax') },
+                { assert log.text.contains('Finished mdrun') },
+                // Energy minimisation writes no compressed trajectory
+                { assert process.out.xtc.size() == 0 },
+                { assert snapshot(process.out.findAll { key, value -> key.startsWith('versions') }).match() }
+            )
+        }
+    }
+
+    test("1AKI - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            process {
+                """
+                input[0] = [ [ id:'test' ], [] ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+}
